@@ -1,0 +1,21 @@
+name: Verilog Checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Icarus Verilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+      - name: Run behavioral simulation
+        run: |
+          iverilog -g2012 -s bist_top_tb \
+            src/full_adder.v src/ripple_carry_adder.v src/lfsr.v src/misr.v \
+            src/bist_controller.v src/bist_top.v tb/bist_top_tb.v -o a.out
+          vvp a.out
+      - name: Run independent model
+        run: python3 scripts/verify_model.py
